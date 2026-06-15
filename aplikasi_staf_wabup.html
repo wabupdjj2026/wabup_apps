@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Staf Wakil Bupati</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        /* CSS Wajib untuk menutupi template Blogger sepenuhnya */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 999999999;
+            overflow-y: auto;
+        }
+        /* Thumbnail Blogger Tersembunyi */
+        .blogger-thumbnail { display: none; }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Animasi Transisi Halaman */
+        .page-enter {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sidebar Styling */
+        .sidebar-active {
+            background-color: #e0e7ff;
+            color: #4f46e5;
+            border-right: 4px solid #4f46e5;
+        }
+
+        /* Loader */
+        #loader { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- Gambar Thumbnail untuk Blogger (Wajib ada agar postingan punya gambar) -->
+    <img src="https://placehold.co/800x400/4f46e5/ffffff?text=Aplikasi+Staf+Wakil+Bupati" alt="Thumbnail Aplikasi" class="blogger-thumbnail">
+
+    <div id="loader" class="fixed inset-0 bg-black bg-opacity-50 z-[1000] flex items-center justify-center">
+        <div class="bg-white p-5 rounded-xl shadow-xl flex flex-col items-center">
+            <i class="fas fa-spinner fa-spin text-4xl text-indigo-600 mb-3"></i>
+            <p class="text-gray-700 font-medium">Memproses data...</p>
+        </div>
+    </div>
+
+    <div id="page-login" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600 p-4">
+        <div class="glass-panel p-8 rounded-2xl shadow-2xl w-full max-w-md page-enter">
+            <div class="text-center mb-8">
+                <div class="bg-indigo-100 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
+                    <i class="fas fa-building-user text-4xl text-indigo-600"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Sistem Staf Wakil Bupati</h1>
+                <p class="text-sm text-gray-500 mt-2">Silakan login untuk mengakses sistem</p>
+            </div>
+            
+            <form id="form-login" onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="username"><i class="fas fa-user mr-2 text-indigo-500"></i>Username</label>
+                    <input class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" id="username" type="text" placeholder="Masukkan username" required>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-bold mb-2" for="password"><i class="fas fa-lock mr-2 text-indigo-500"></i>Password</label>
+                    <input class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" id="password" type="password" placeholder="Masukkan password" required>
+                </div>
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center">
+                    <i class="fas fa-sign-in-alt mr-2"></i> Masuk
+                </button>
+            </form>
+            <div class="mt-6 text-center text-xs text-gray-500">
+                <p>Mode Preview Aktif. Gunakan:</p>
+                <p>Admin: <b>admin</b> | Pass: <b>edudigital</b></p>
+                <p>Petugas: <b>peserta</b> | Pass: <b>edudigital</b></p>
+            </div>
+        </div>
+    </div>
+
+    <div id="page-dashboard" class="hidden flex h-screen overflow-hidden bg-gray-100">
+        
+        <!-- Mobile Header & Toggle -->
+        <div class="lg:hidden absolute top-0 left-0 w-full bg-white shadow-sm z-50 p-4 flex justify-between items-center">
+            <div class="font-bold text-indigo-600"><i class="fas fa-landmark mr-2"></i>Staf Wabup</div>
+            <button onclick="toggleSidebar()" class="text-gray-600 focus:outline-none">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="bg-white w-64 flex-shrink-0 border-r border-gray-200 flex flex-col transition-transform transform -translate-x-full lg:translate-x-0 absolute lg:relative z-40 h-full pt-16 lg:pt-0">
+            <div class="p-6 border-b border-gray-100 hidden lg:block text-center">
+                <div class="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i class="fas fa-landmark text-2xl text-indigo-600"></i>
+                </div>
+                <h2 class="text-lg font-bold text-gray-800">Sistem Staf</h2>
+                <p class="text-xs text-gray-500">Wakil Bupati</p>
+            </div>
+            
+            <div class="p-4 flex-1 overflow-y-auto">
+                <p class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 ml-2">Menu Utama</p>
+                <nav class="space-y-1" id="nav-menu">
+                    <!-- Menu dinamis akan dirender di sini berdasarkan Role -->
+                </nav>
+            </div>
+
+            <div class="p-4 border-t border-gray-100 bg-gray-50">
+                <div class="flex items-center mb-4">
+                    <img src="https://placehold.co/100x100/4f46e5/ffffff?text=U" alt="User" class="w-10 h-10 rounded-full border-2 border-white shadow-sm mr-3">
+                    <div>
+                        <p class="text-sm font-bold text-gray-800" id="user-display-name">Nama User</p>
+                        <p class="text-xs text-indigo-600 font-medium" id="user-display-role">Role</p>
+                    </div>
+                </div>
+                <button onclick="logout()" class="w-full bg-red-50 hover:bg-red-100 text-red-600 py-2 rounded-lg text-sm font-bold transition-colors flex items-center justify-center">
+                    <i class="fas fa-sign-out-alt mr-2"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col h-screen overflow-hidden pt-16 lg:pt-0 relative w-full">
+            <div id="content-area" class="flex-1 overflow-y-auto p-4 lg:p-8 bg-gray-50">
+                <!-- Konten dinamis akan dimuat di sini -->
+            </div>
+        </main>
+
+        <!-- Overlay for mobile sidebar -->
+        <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black bg-opacity-50 z-30 hidden lg:hidden"></div>
+    </div>
+
+    <script>
+        // KONFIGURASI APLIKASI
+        // UBAH IS_PREVIEW KE false JIKA AKAN DI-DEPLOY KE BLOGGER TERHUBUNG KE GAS
+        const IS_PREVIEW = true; 
+        const GAS_URL = "URL_DEPLOY_GAS_ANDA_DISINI";
+
+        // State Aplikasi
+        let currentUser = null;
+        let activeMenu = '';
+
+        // Data Dummy untuk Mode Preview
+        const MOCK_DB = {
+            pegawai: [
+                { id: 'P01', nama: 'Administrator Sistem', username: 'admin', role: 'Admin' },
+                { id: 'P02', nama: 'Budi Santoso', username: 'peserta', role: 'Petugas' },
+                { id: 'P03', nama: 'Siti Aminah', username: 'siti', role: 'Petugas' }
+            ],
+            absensi: [
+                { id: 'A01', tgl: '2026-06-15', username: 'peserta', masuk: '07:45', keluar: '', status: 'Hadir' }
+            ],
+            izin: [
+                { id: 'I01', tgl_aju: '2026-06-10', username: 'peserta', tgl_mulai: '2026-06-11', tgl_selesai: '2026-06-12', alasan: 'Sakit', ket: 'Demam', status: 'Disetujui' }
+            ],
+            alasan_izin: ['Sakit', 'Cuti Tahunan', 'Keperluan Keluarga', 'Dinas Luar'],
+            kegiatan: [
+                { id: 'K01', tgl: '2026-06-15', waktu: '10:00', lokasi: 'Ruang Rapat Utama', deskripsi: 'Rapat Paripurna DPRD', petugas: 'peserta' }
+            ],
+            tamu: [
+                { id: 'T01', tgl: '2026-06-15', waktu: '13:00', nama: 'Bpk. Ahmad', instansi: 'Dinas Pendidikan', tujuan: 'Koordinasi Program', hp: '08123456789', petugas: 'peserta' }
+            ]
+        };
+
+        // Struktur Menu
+        const MENUS = {
+            Petugas: [
+                { id: 'dashboard_petugas', label: 'Beranda', icon: 'fa-home' },
+                { id: 'absen_petugas', label: 'Absensi', icon: 'fa-clock' },
+                { id: 'izin_petugas', label: 'Pengajuan Izin', icon: 'fa-envelope-open-text' },
+                { id: 'kegiatan_petugas', label: 'Agenda Kegiatan', icon: 'fa-calendar-alt' },
+                { id: 'tamu_petugas', label: 'Buku Tamu', icon: 'fa-book-open' }
+            ],
+            Admin: [
+                { id: 'dashboard_admin', label: 'Beranda Admin', icon: 'fa-chart-pie' },
+                { id: 'data_pegawai', label: 'Data Pegawai', icon: 'fa-users-cog' },
+                { id: 'data_absensi', label: 'Data Absensi', icon: 'fa-clipboard-list' },
+                { id: 'data_izin', label: 'Data Izin & Alasan', icon: 'fa-file-signature' },
+                { id: 'data_kegiatan', label: 'Data Kegiatan', icon: 'fa-calendar-check' },
+                { id: 'data_tamu', label: 'Data Buku Tamu', icon: 'fa-address-book' }
+            ]
+        };
+
+        function showLoading(show) {
+            document.getElementById('loader').style.display = show ? 'flex' : 'none';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function showAlert(title, text, icon) {
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: icon,
+                confirmButtonColor: '#4f46e5',
+                border: 'border-radius: 15px'
+            });
+        }
+
+        function getCurrentDate() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getCurrentTime() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        async function fetchAPI(action, data = {}) {
+            if (IS_PREVIEW) return simulateAPI(action, data);
+            
+            // Mode Produksi (Koneksi ke GAS)
+            try {
+                const formBody = new URLSearchParams();
+                formBody.append('action', action);
+                formBody.append('data', JSON.stringify(data));
+                
+                const response = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formBody
+                });
+                
+                const result = await response.json();
+                return result;
+            } catch (error) {
+                console.error("API Error:", error);
+                return { success: false, message: 'Koneksi ke server gagal. Pastikan URL GAS benar dan CORS diizinkan.' };
+            }
+        }
+
+        // Dummy API Simulator
+        function simulateAPI(action, data) {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    let res = { success: false, message: 'Aksi tidak dikenali' };
+                    
+                    if (action === 'login') {
+                        if (data.username === 'admin' && data.password === 'edudigital') {
+                            res = { success: true, user: MOCK_DB.pegawai[0] };
+                        } else if (data.username === 'peserta' && data.password === 'edudigital') {
+                            res = { success: true, user: MOCK_DB.pegawai[1] };
+                        } else {
+                            res = { success: false, message: 'Username atau password salah!' };
+                        }
+                    }
+                    else if (action === 'get_absensi') { res = { success: true, data: MOCK_DB.absensi }; }
+                    else if (action === 'get_izin') { res = { success: true, data: MOCK_DB.izin }; }
+                    else if (action === 'get_alasan') { res = { success: true, data: MOCK_DB.alasan_izin }; }
+                    else if (action === 'get_kegiatan') { res = { success: true, data: MOCK_DB.kegiatan }; }
+                    else if (action === 'get_tamu') { res = { success: true, data: MOCK_DB.tamu }; }
+                    else if (action === 'get_pegawai') { res = { success: true, data: MOCK_DB.pegawai }; }
+                    else if (action === 'absen_masuk') {
+                        MOCK_DB.absensi.push({ id: 'A'+Date.now(), tgl: getCurrentDate(), username: data.username, masuk: getCurrentTime(), keluar: '', status: 'Hadir' });
+                        res = { success: true, message: 'Berhasil Absen Masuk' };
+                    }
+                    else if (action === 'absen_keluar') {
+                        const rec = MOCK_DB.absensi.find(a => a.tgl === getCurrentDate() && a.username === data.username);
+                        if(rec) { rec.keluar = getCurrentTime(); res = { success: true, message: 'Berhasil Absen Keluar' }; }
+                        else { res = { success: false, message: 'Anda belum absen masuk hari ini' }; }
+                    }
+                    else if (action === 'simpan_izin') {
+                        MOCK_DB.izin.push({ id: 'I'+Date.now(), tgl_aju: getCurrentDate(), username: data.username, tgl_mulai: data.mulai, tgl_selesai: data.selesai, alasan: data.alasan, ket: data.ket, status: 'Menunggu' });
+                        res = { success: true, message: 'Pengajuan Izin Berhasil Disimpan' };
+                    }
+                    else if (action === 'simpan_kegiatan') {
+                        MOCK_DB.kegiatan.push({ id: 'K'+Date.now(), tgl: data.tgl, waktu: data.waktu, lokasi: data.lokasi, deskripsi: data.deskripsi, petugas: data.petugas });
+                        res = { success: true, message: 'Agenda Berhasil Disimpan' };
+                    }
+                    else if (action === 'simpan_tamu') {
+                        MOCK_DB.tamu.push({ id: 'T'+Date.now(), tgl: getCurrentDate(), waktu: getCurrentTime(), nama: data.nama, instansi: data.instansi, tujuan: data.tujuan, hp: data.hp, petugas: data.petugas });
+                        res = { success: true, message: 'Data Tamu Berhasil Disimpan' };
+                    }
+                    // Admin actions...
+                    else if (action === 'update_status_izin') {
+                        const rec = MOCK_DB.izin.find(i => i.id === data.id);
+                        if(rec) { rec.status = data.status; res = { success: true, message: 'Status Diperbarui' }; }
+                    }
+
+                    resolve(res);
+                }, 600); // Simulate network delay
+            });
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            showLoading(true);
+            const response = await fetchAPI('login', { username: u, password: p });
+            showLoading(false);
+
+            if (response.success) {
+                currentUser = response.user;
+                document.getElementById('user-display-name').innerText = currentUser.nama;
+                document.getElementById('user-display-role').innerText = currentUser.role;
+                
+                document.getElementById('page-login').classList.add('hidden');
+                document.getElementById('page-dashboard').classList.remove('hidden');
+                
+                renderMenu();
+                // Buka menu pertama berdasarkan role
+                const firstMenu = MENUS[currentUser.role][0].id;
+                loadPage(firstMenu);
+            } else {
+                showAlert('Gagal Login', response.message, 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('page-dashboard').classList.add('hidden');
+            document.getElementById('page-login').classList.remove('hidden');
+            document.getElementById('form-login').reset();
+            // clean url / state
+        }
+
+        function renderMenu() {
+            const nav = document.getElementById('nav-menu');
+            nav.innerHTML = '';
+            
+            const userMenus = MENUS[currentUser.role];
+            userMenus.forEach(m => {
+                const a = document.createElement('a');
+                a.href = '#';
+                a.onclick = (e) => { e.preventDefault(); loadPage(m.id); };
+                a.className = `flex items-center px-4 py-3 text-gray-600 rounded-xl mb-1 hover:bg-indigo-50 hover:text-indigo-600 transition-colors`;
+                a.id = `menu-${m.id}`;
+                a.innerHTML = `<i class="fas ${m.icon} w-6"></i> <span class="font-medium">${m.label}</span>`;
+                nav.appendChild(a);
+            });
+        }
+
+        function setActiveMenu(id) {
+            document.querySelectorAll('#nav-menu a').forEach(el => {
+                el.classList.remove('sidebar-active');
+                el.classList.remove('text-indigo-600');
+                el.classList.add('text-gray-600');
+            });
+            const activeEl = document.getElementById(`menu-${id}`);
+            if(activeEl) {
+                activeEl.classList.add('sidebar-active');
+                activeEl.classList.remove('text-gray-600');
+            }
+            if(window.innerWidth < 1024) toggleSidebar(); // auto close on mobile
+        }
+
+        async function loadPage(pageId) {
+            setActiveMenu(pageId);
+            const content = document.getElementById('content-area');
+            content.innerHTML = `<div class="flex justify-center p-10"><i class="fas fa-spinner fa-spin text-3xl text-indigo-500"></i></div>`;
+            
+            // Petugas Pages
+            if (pageId === 'dashboard_petugas') renderDashboardPetugas();
+            else if (pageId === 'absen_petugas') renderAbsenPetugas();
+            else if (pageId === 'izin_petugas') renderIzinPetugas();
+            else if (pageId === 'kegiatan_petugas') renderKegiatanPetugas();
+            else if (pageId === 'tamu_petugas') renderTamuPetugas();
+            
+            // Admin Pages
+            else if (pageId === 'dashboard_admin') renderDashboardAdmin();
+            else if (pageId === 'data_pegawai') renderDataAdmin('pegawai', 'Data Pegawai', ['ID', 'Nama Lengkap', 'Username', 'Role'], 'get_pegawai');
+            else if (pageId === 'data_absensi') renderDataAdmin('absensi', 'Data Absensi', ['Tanggal', 'Username', 'Masuk', 'Keluar', 'Status'], 'get_absensi');
+            else if (pageId === 'data_kegiatan') renderDataAdmin('kegiatan', 'Data Kegiatan/Agenda', ['Tanggal', 'Waktu', 'Lokasi', 'Deskripsi', 'Petugas'], 'get_kegiatan');
+            else if (pageId === 'data_tamu') renderDataAdmin('tamu', 'Buku Tamu', ['Tanggal', 'Waktu', 'Nama Tamu', 'Instansi', 'Tujuan'], 'get_tamu');
+            else if (pageId === 'data_izin') renderApprovalIzin();
+        }
+
+        async function renderDashboardPetugas() {
+            const content = document.getElementById('content-area');
+            
+            // Fetch some stats
+            const resAbsen = await fetchAPI('get_absensi');
+            const myAbsen = (resAbsen.data || []).filter(a => a.username === currentUser.username);
+            
+            const html = `
+                <div class="page-enter">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Halo, ${currentUser.nama}! 👋</h2>
+                    <p class="text-gray-500 mb-6">Selamat datang di Panel Petugas / Staf Wakil Bupati.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 border-l-4 border-l-indigo-500">
+                            <div class="flex items-center">
+                                <div class="bg-indigo-100 p-3 rounded-lg text-indigo-600 mr-4">
+                                    <i class="fas fa-calendar-check text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 font-medium">Total Kehadiran</p>
+                                    <p class="text-2xl font-bold text-gray-800">${myAbsen.length} Hari</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 border-l-4 border-l-purple-500">
+                            <div class="flex items-center">
+                                <div class="bg-purple-100 p-3 rounded-lg text-purple-600 mr-4">
+                                    <i class="fas fa-briefcase text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 font-medium">Status Hari Ini</p>
+                                    <p class="text-xl font-bold ${myAbsen.find(a=>a.tgl === getCurrentDate()) ? 'text-green-600' : 'text-red-500'}">
+                                        ${myAbsen.find(a=>a.tgl === getCurrentDate()) ? 'Sudah Absen' : 'Belum Absen'}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            content.innerHTML = html;
+        }
+
+        async function renderAbsenPetugas() {
+            const content = document.getElementById('content-area');
+            const tgl = getCurrentDate();
+            
+            const html = `
+                <div class="page-enter max-w-2xl mx-auto mt-10">
+                    <div class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 text-center relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-b-[40%] opacity-20"></div>
+                        
+                        <h2 class="text-3xl font-bold text-gray-800 relative z-10 mb-2">Presensi Kehadiran</h2>
+                        <p class="text-gray-500 relative z-10 mb-8">${tgl}</p>
+                        
+                        <div class="flex flex-col sm:flex-row justify-center gap-6 relative z-10">
+                            <button onclick="prosesAbsen('masuk')" class="flex-1 bg-green-500 hover:bg-green-600 text-white p-6 rounded-2xl shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-1">
+                                <i class="fas fa-sign-in-alt text-4xl mb-3"></i>
+                                <h3 class="text-xl font-bold">Absen Masuk</h3>
+                                <p class="text-sm opacity-80 mt-1">Catat kehadiran tiba</p>
+                            </button>
+                            <button onclick="prosesAbsen('keluar')" class="flex-1 bg-red-500 hover:bg-red-600 text-white p-6 rounded-2xl shadow-lg hover:shadow-2xl transition-all transform hover:-translate-y-1">
+                                <i class="fas fa-sign-out-alt text-4xl mb-3"></i>
+                                <h3 class="text-xl font-bold">Absen Keluar</h3>
+                                <p class="text-sm opacity-80 mt-1">Catat waktu pulang</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            content.innerHTML = html;
+        }
+
+        async function prosesAbsen(tipe) {
+            showLoading(true);
+            const res = await fetchAPI(tipe === 'masuk' ? 'absen_masuk' : 'absen_keluar', { username: currentUser.username });
+            showLoading(false);
+            
+            if(res.success) {
+                showAlert('Berhasil!', res.message, 'success');
+            } else {
+                showAlert('Gagal', res.message, 'error');
+            }
+        }
+
+        async function renderIzinPetugas() {
+            const content = document.getElementById('content-area');
+            const resAlasan = await fetchAPI('get_alasan');
+            const alasanOpts = (resAlasan.data || []).map(a => `<option value="${a}">${a}</option>`).join('');
+
+            const html = `
+                <div class="page-enter bg-white p-6 rounded-2xl shadow-sm border border-gray-100 max-w-3xl mx-auto">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-4"><i class="fas fa-envelope-open-text text-indigo-500 mr-2"></i> Form Pengajuan Izin</h2>
+                    <form onsubmit="submitIzin(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Tanggal Mulai</label>
+                                <input type="date" id="izin-mulai" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Tanggal Selesai</label>
+                                <input type="date" id="izin-selesai" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500" required>
+                            </div>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Alasan Izin</label>
+                            <select id="izin-alasan" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500" required>
+                                <option value="">-- Pilih Alasan --</option>
+                                ${alasanOpts}
+                            </select>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Keterangan Tambahan</label>
+                            <textarea id="izin-ket" rows="3" class="w-full px-4 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500"></textarea>
+                        </div>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-colors w-full md:w-auto">
+                            <i class="fas fa-paper-plane mr-2"></i> Kirim Pengajuan
+                        </button>
+                    </form>
+                </div>
+            `;
+            content.innerHTML = html;
+        }
+
+        async function submitIzin(e) {
+            e.preventDefault();
+            const data = {
+                username: currentUser.username,
+                mulai: document.getElementById('izin-mulai').value,
+                selesai: document.getElementById('izin-selesai').value,
+                alasan: document.getElementById('izin-alasan').value,
+                ket: document.getElementById('izin-ket').value
+            };
+            showLoading(true);
+            const res = await fetchAPI('simpan_izin', data);
+            showLoading(false);
+            if(res.success) {
+                showAlert('Berhasil', res.message, 'success');
+                e.target.reset();
+            }
+        }
+
+        async function renderKegiatanPetugas() {
+            const content = document.getElementById('content-area');
+            content.innerHTML = `
+                <div class="page-enter bg-white p-6 rounded-2xl shadow-sm border border-gray-100 max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-4"><i class="fas fa-calendar-plus text-indigo-500 mr-2"></i> Input Agenda / Laporan Kegiatan</h2>
+                    <form onsubmit="submitKegiatan(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Tanggal Kegiatan</label>
+                                <input type="date" id="keg-tgl" class="w-full px-4 py-2 rounded-lg border border-gray-300" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Waktu (Jam)</label>
+                                <input type="time" id="keg-waktu" class="w-full px-4 py-2 rounded-lg border border-gray-300" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Lokasi Kegiatan</label>
+                            <input type="text" id="keg-lokasi" placeholder="Nama Tempat/Ruangan" class="w-full px-4 py-2 rounded-lg border border-gray-300" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Deskripsi Agenda / Laporan</label>
+                            <textarea id="keg-deskripsi" rows="4" placeholder="Detail kegiatan Wakil Bupati..." class="w-full px-4 py-2 rounded-lg border border-gray-300" required></textarea>
+                        </div>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-md w-full md:w-auto">
+                            Simpan Agenda
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+        
+        async function submitKegiatan(e) {
+            e.preventDefault();
+            const data = {
+                tgl: document.getElementById('keg-tgl').value,
+                waktu: document.getElementById('keg-waktu').value,
+                lokasi: document.getElementById('keg-lokasi').value,
+                deskripsi: document.getElementById('keg-deskripsi').value,
+                petugas: currentUser.username
+            };
+            showLoading(true);
+            const res = await fetchAPI('simpan_kegiatan', data);
+            showLoading(false);
+            if(res.success) { showAlert('Tersimpan', res.message, 'success'); e.target.reset(); }
+        }
+
+        async function renderTamuPetugas() {
+            const content = document.getElementById('content-area');
+            content.innerHTML = `
+                <div class="page-enter bg-white p-6 rounded-2xl shadow-sm border border-gray-100 max-w-4xl mx-auto">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-4"><i class="fas fa-book text-indigo-500 mr-2"></i> Input Buku Tamu</h2>
+                    <form onsubmit="submitTamu(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Nama Lengkap Tamu</label>
+                                <input type="text" id="tamu-nama" class="w-full px-4 py-2 rounded-lg border border-gray-300" required>
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 text-sm font-bold mb-2">Instansi / Asal</label>
+                                <input type="text" id="tamu-instansi" class="w-full px-4 py-2 rounded-lg border border-gray-300" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">No. HP / WhatsApp</label>
+                            <input type="text" id="tamu-hp" class="w-full px-4 py-2 rounded-lg border border-gray-300" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Tujuan Bertamu</label>
+                            <textarea id="tamu-tujuan" rows="3" placeholder="Bertemu Bapak Wakil Bupati untuk..." class="w-full px-4 py-2 rounded-lg border border-gray-300" required></textarea>
+                        </div>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-6 rounded-lg shadow-md w-full md:w-auto">
+                            Simpan Data Tamu
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        async function submitTamu(e) {
+            e.preventDefault();
+            const data = {
+                nama: document.getElementById('tamu-nama').value,
+                instansi: document.getElementById('tamu-instansi').value,
+                hp: document.getElementById('tamu-hp').value,
+                tujuan: document.getElementById('tamu-tujuan').value,
+                petugas: currentUser.username
+            };
+            showLoading(true);
+            const res = await fetchAPI('simpan_tamu', data);
+            showLoading(false);
+            if(res.success) { showAlert('Tersimpan', res.message, 'success'); e.target.reset(); }
+        }
+
+        async function renderDashboardAdmin() {
+            const content = document.getElementById('content-area');
+            const html = `
+                <div class="page-enter">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Dashboard Administrator</h2>
+                    <p class="text-gray-500 mb-6">Pantau seluruh aktivitas staf, absensi, dan agenda Wakil Bupati.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-500">
+                            <p class="text-sm text-gray-500">Total Pegawai</p>
+                            <h3 class="text-2xl font-bold text-gray-800" id="stat-pegawai">...</h3>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-green-500">
+                            <p class="text-sm text-gray-500">Hadir Hari Ini</p>
+                            <h3 class="text-2xl font-bold text-gray-800" id="stat-hadir">...</h3>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-yellow-500">
+                            <p class="text-sm text-gray-500">Agenda Kegiatan</p>
+                            <h3 class="text-2xl font-bold text-gray-800" id="stat-agenda">...</h3>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-purple-500">
+                            <p class="text-sm text-gray-500">Tamu Hari Ini</p>
+                            <h3 class="text-2xl font-bold text-gray-800" id="stat-tamu">...</h3>
+                        </div>
+                    </div>
+                </div>
+            `;
+            content.innerHTML = html;
+
+            // Load real stats
+            const [rp, ra, rk, rt] = await Promise.all([
+                fetchAPI('get_pegawai'), fetchAPI('get_absensi'), fetchAPI('get_kegiatan'), fetchAPI('get_tamu')
+            ]);
+            document.getElementById('stat-pegawai').innerText = rp.data ? rp.data.length : 0;
+            document.getElementById('stat-hadir').innerText = ra.data ? ra.data.filter(a=>a.tgl === getCurrentDate()).length : 0;
+            document.getElementById('stat-agenda').innerText = rk.data ? rk.data.length : 0;
+            document.getElementById('stat-tamu').innerText = rt.data ? rt.data.filter(a=>a.tgl === getCurrentDate()).length : 0;
+        }
+
+        async function renderDataAdmin(tipe, judul, headers, apiAction) {
+            const content = document.getElementById('content-area');
+            content.innerHTML = `
+                <div class="page-enter bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 flex justify-between items-center">
+                        <h2 class="text-xl font-bold text-gray-800">${judul}</h2>
+                        <button onclick="loadPage('data_${tipe}')" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1 rounded-lg text-sm"><i class="fas fa-sync-alt"></i> Refresh</button>
+                    </div>
+                    <div class="overflow-x-auto p-4">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-600 text-sm">
+                                    ${headers.map(h => `<th class="p-3 border-b">${h}</th>`).join('')}
+                                </tr>
+                            </thead>
+                            <tbody id="table-body-${tipe}" class="text-sm">
+                                <tr><td colspan="${headers.length}" class="text-center p-4">Loading data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            const res = await fetchAPI(apiAction);
+            const tbody = document.getElementById(`table-body-${tipe}`);
+            if(!res.success || !res.data || res.data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${headers.length}" class="text-center p-4 text-gray-500">Tidak ada data ditemukan</td></tr>`;
+                return;
+            }
+
+            let rowsHTML = '';
+            res.data.reverse().forEach(row => {
+                let tdHTML = '';
+                // Dinamis ekstrak nilai berdasarkan tipe
+                if(tipe === 'pegawai') {
+                    tdHTML = `<td class="p-3 border-b">${row.id}</td><td class="p-3 border-b font-medium">${row.nama}</td><td class="p-3 border-b">${row.username}</td><td class="p-3 border-b"><span class="px-2 py-1 bg-gray-100 rounded text-xs">${row.role}</span></td>`;
+                } else if(tipe === 'absensi') {
+                    tdHTML = `<td class="p-3 border-b">${row.tgl}</td><td class="p-3 border-b">${row.username}</td><td class="p-3 border-b text-green-600 font-bold">${row.masuk}</td><td class="p-3 border-b text-red-500 font-bold">${row.keluar || '-'}</td><td class="p-3 border-b">${row.status}</td>`;
+                } else if(tipe === 'kegiatan') {
+                    tdHTML = `<td class="p-3 border-b">${row.tgl}</td><td class="p-3 border-b">${row.waktu}</td><td class="p-3 border-b">${row.lokasi}</td><td class="p-3 border-b">${row.deskripsi}</td><td class="p-3 border-b text-xs text-gray-500">${row.petugas}</td>`;
+                } else if(tipe === 'tamu') {
+                    tdHTML = `<td class="p-3 border-b">${row.tgl}</td><td class="p-3 border-b">${row.waktu}</td><td class="p-3 border-b font-bold">${row.nama}</td><td class="p-3 border-b">${row.instansi}</td><td class="p-3 border-b">${row.tujuan}</td>`;
+                }
+                rowsHTML += `<tr class="hover:bg-gray-50 transition-colors">${tdHTML}</tr>`;
+            });
+            tbody.innerHTML = rowsHTML;
+        }
+
+        async function renderApprovalIzin() {
+            const content = document.getElementById('content-area');
+            content.innerHTML = `
+                <div class="page-enter bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="p-6 border-b border-gray-100">
+                        <h2 class="text-xl font-bold text-gray-800">Persetujuan Izin Staf</h2>
+                    </div>
+                    <div class="overflow-x-auto p-4">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-600 text-sm">
+                                    <th class="p-3 border-b">Tgl Pengajuan</th>
+                                    <th class="p-3 border-b">Pegawai</th>
+                                    <th class="p-3 border-b">Rentang Izin</th>
+                                    <th class="p-3 border-b">Alasan</th>
+                                    <th class="p-3 border-b">Status</th>
+                                    <th class="p-3 border-b text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-body-izin" class="text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            const res = await fetchAPI('get_izin');
+            const tbody = document.getElementById('table-body-izin');
+            if(!res.data || res.data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-4">Tidak ada data</td></tr>`; return;
+            }
+
+            let rowsHTML = '';
+            res.data.reverse().forEach(row => {
+                let badgeClass = row.status === 'Disetujui' ? 'bg-green-100 text-green-700' : (row.status === 'Ditolak' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700');
+                
+                let actionBtn = row.status === 'Menunggu' ? `
+                    <button onclick="updateIzin('${row.id}', 'Disetujui')" class="bg-green-500 text-white p-1 rounded hover:bg-green-600 mr-1" title="Setujui"><i class="fas fa-check"></i></button>
+                    <button onclick="updateIzin('${row.id}', 'Ditolak')" class="bg-red-500 text-white p-1 rounded hover:bg-red-600" title="Tolak"><i class="fas fa-times"></i></button>
+                ` : '-';
+
+                rowsHTML += `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-3 border-b">${row.tgl_aju}</td>
+                        <td class="p-3 border-b font-medium">${row.username}</td>
+                        <td class="p-3 border-b">${row.tgl_mulai} s/d ${row.tgl_selesai}</td>
+                        <td class="p-3 border-b">${row.alasan}<br><span class="text-xs text-gray-400">${row.ket}</span></td>
+                        <td class="p-3 border-b"><span class="px-2 py-1 rounded text-xs font-bold ${badgeClass}">${row.status}</span></td>
+                        <td class="p-3 border-b text-center">${actionBtn}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = rowsHTML;
+        }
+
+        async function updateIzin(id, status) {
+            showLoading(true);
+            const res = await fetchAPI('update_status_izin', { id: id, status: status });
+            showLoading(false);
+            if(res.success) {
+                showAlert('Berhasil', `Izin telah ${status}`, 'success');
+                renderApprovalIzin(); // refresh tabel
+            }
+        }
+
+    </script>
+</body>
+</html>
